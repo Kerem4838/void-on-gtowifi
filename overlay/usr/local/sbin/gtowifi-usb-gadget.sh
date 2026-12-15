@@ -26,9 +26,17 @@ if [ ! -d "$G" ]; then
     echo "02:11:22:33:44:55" > "$G/functions/ecm.usb0/host_addr"
     echo "02:11:22:33:44:56" > "$G/functions/ecm.usb0/dev_addr"
     ln -sf "$G/functions/ecm.usb0" "$G/configs/c.1/"
+fi
 
-    UDC="$(ls /sys/class/udc | head -n1)"
-    [ -n "$UDC" ] && echo "$UDC" > "$G/UDC"
+if [ ! -s "$G/UDC" ]; then
+    for _ in $(seq 1 30); do
+        UDC="$(ls /sys/class/udc 2>/dev/null | head -n1)"
+        if [ -n "$UDC" ]; then
+            echo "$UDC" > "$G/UDC"
+            break
+        fi
+        sleep 0.5
+    done
 fi
 
 for _ in 1 2 3 4 5 6 7 8 9 10; do
