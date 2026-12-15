@@ -18,25 +18,25 @@ BASE_PKGS="e2fsprogs parted iproute2 iputils curl wget nano htop sudo openssh Ne
 
 case "$FLAVOR" in
     xfce)
-        EXTRA_PKGS="xorg-minimal xf86-input-libinput xrandr xinput mesa-dri mesa-demos xfce4 xfce4-pulseaudio-plugin xfce4-power-manager lightdm lightdm-gtk3-greeter network-manager-applet onboard dejavu-fonts-ttf adwaita-icon-theme mousepad gvfs"
+        EXTRA_PKGS="xorg-minimal xf86-input-libinput xrandr xinput mesa-dri mesa-demos glxinfo xfce4 xfce4-pulseaudio-plugin xfce4-power-manager lightdm lightdm-gtk3-greeter network-manager-applet onboard dejavu-fonts-ttf adwaita-icon-theme mousepad gvfs"
         DM_SV="lightdm"
         RAW_SIZE="2300M"
         SUFFIX="-xfce"
         ;;
     kde)
-        EXTRA_PKGS="xorg-minimal xf86-input-libinput xrandr xinput mesa-dri mesa-demos kde-plasma sddm konsole dolphin dejavu-fonts-ttf"
+        EXTRA_PKGS="xorg-minimal xf86-input-libinput xrandr xinput mesa-dri mesa-demos glxinfo kde-plasma sddm konsole dolphin dejavu-fonts-ttf"
         DM_SV="sddm"
         RAW_SIZE="3800M"
         SUFFIX="-kde"
         ;;
     gnome)
-        EXTRA_PKGS="xorg-minimal xf86-input-libinput xrandr xinput mesa-dri mesa-demos gnome-core gdm dejavu-fonts-ttf"
+        EXTRA_PKGS="xorg-minimal xf86-input-libinput xrandr xinput mesa-dri mesa-demos glxinfo gnome-core gdm dejavu-fonts-ttf"
         DM_SV="gdm"
         RAW_SIZE="3800M"
         SUFFIX="-gnome"
         ;;
     lxqt)
-        EXTRA_PKGS="xorg-minimal xf86-input-libinput xrandr xinput mesa-dri mesa-demos lxqt openbox qterminal pcmanfm-qt lightdm lightdm-gtk3-greeter network-manager-applet onboard dejavu-fonts-ttf adwaita-icon-theme gvfs"
+        EXTRA_PKGS="xorg-minimal xf86-input-libinput xrandr xinput mesa-dri mesa-demos glxinfo lxqt openbox qterminal pcmanfm-qt lightdm lightdm-gtk3-greeter network-manager-applet onboard dejavu-fonts-ttf adwaita-icon-theme gvfs"
         DM_SV="lightdm"
         RAW_SIZE="2300M"
         SUFFIX="-lxqt"
@@ -116,6 +116,7 @@ sudo chmod 755 "$ROOTFS/usr/local/sbin/gtowifi-usb-gadget.sh" \
                "$ROOTFS/etc/sv/gtowifi-usb-gadget/run"
 
 echo "[*] Configuring Void Linux users, hostname, locales, and runit services..."
+VOID_HASH="$(openssl passwd -6 void)"
 sudo chroot "$ROOTFS" /bin/sh -euxc "
 echo 'sm-t290-void' > /etc/hostname
 cat > /etc/hosts << 'EOF'
@@ -127,13 +128,22 @@ EOF
 sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/default/libc-locales
 xbps-reconfigure -f glibc-locales
 
-HASH="$(openssl passwd -6 void)"
-usermod -p "$HASH" root
+usermod -p '$VOID_HASH' root
 if ! id -u void >/dev/null 2>&1; then
     useradd -m -s /bin/bash -G wheel,audio,video,input,plugdev,bluetooth,network void
 fi
-usermod -p "$HASH" void
-grep -q "sshd_config.d" /etc/ssh/sshd_config || echo "Include /etc/ssh/sshd_config.d/*.conf" >> /etc/ssh/sshd_config
+usermod -p '$VOID_HASH' void
+grep -q 'sshd_config.d' /etc/ssh/sshd_config || echo 'Include /etc/ssh/sshd_config.d/*.conf' >> /etc/ssh/sshd_config
+if [ -f /etc/elogind/logind.conf ]; then
+    sed -i 's/^#*HandlePowerKey=.*/HandlePowerKey=suspend/; s/^#*HandlePowerKeyLongPress=.*/HandlePowerKeyLongPress=poweroff/' /etc/elogind/logind.conf
+    grep -q '^HandlePowerKey=' /etc/elogind/logind.conf || echo 'HandlePowerKey=suspend' >> /etc/elogind/logind.conf
+    grep -q '^HandlePowerKeyLongPress=' /etc/elogind/logind.conf || echo 'HandlePowerKeyLongPress=poweroff' >> /etc/elogind/logind.conf
+fi
+if [ -f /etc/elogind/sleep.conf ]; then
+    sed -i 's/^#*SuspendState=.*/SuspendState=freeze/; s/^#*MemorySleepMode=.*/MemorySleepMode=s2idle/' /etc/elogind/sleep.conf
+    grep -q '^SuspendState=' /etc/elogind/sleep.conf || echo 'SuspendState=freeze' >> /etc/elogind/sleep.conf
+    grep -q '^MemorySleepMode=' /etc/elogind/sleep.conf || echo 'MemorySleepMode=s2idle' >> /etc/elogind/sleep.conf
+fi
 echo '%wheel ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-wheel-nopasswd
 chmod 440 /etc/sudoers.d/90-wheel-nopasswd
 chown -R void:void /home/void
