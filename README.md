@@ -13,14 +13,20 @@ Includes all hardware fixes ported from [debian-on-gtowifi](https://github.com/K
 - Built-in USB CDC-ECM Ethernet (`172.16.42.1/24`) + `dnsmasq` DHCP + `sshd` (`runit` service)
 - Stereo speakers (QDSP6 ADSP + `aw87319` + ALSA UCM2 + PipeWire/WirePlumber) + physical volume keys
 - Deep suspend `s2idle` (`RPM vmin`) via `elogind` (short Power press = suspend)
-- Available flavors: **KDE Plasma (`kde`)**, **GNOME (`gnome`)**, **XFCE 4 (`xfce`)**, and **CLI (`cli`)**
+- Available flavors: **LXQt (`lxqt`)**, **KDE Plasma (`kde`)**, **GNOME (`gnome`)**, **XFCE 4 (`xfce`)**, and **CLI (`cli`)**
+
+## Screenshots
+
+| LXQt Desktop (1280×800 Landscape) | `fastfetch` & Freedreno OpenGL 3.1 |
+| :---: | :---: |
+| ![LXQt Desktop on SM-T290](docs/images/lxqt-desktop.png) | ![fastfetch and OpenGL on SM-T290](docs/images/fastfetch.png) |
 
 ## Quick Install (Prebuilt Release)
 
 Download your chosen flavor from [**GitHub Releases**](https://github.com/Kerem4838/void-on-gtowifi/releases/latest):
 
 - **Windows (Odin3 — Single File in Download Mode):**
-  Extract `gtowifi-void-<flavor>-odin.tar.xz` (`kde`, `gnome`, `xfce`, or `cli`) → load `.tar` in Odin3's **AP** slot → **Start**.
+  Extract `gtowifi-void-<flavor>-odin.tar.xz` (`lxqt`, `kde`, `gnome`, `xfce`, or `cli`) → load `.tar` in Odin3's **AP** slot → **Start**.
 - **Linux (Heimdall + `lk2nd` Fastboot):**
   ```bash
   xz -dk void-boot-cache.img.xz void-rootfs-kde.simg.xz
@@ -45,5 +51,5 @@ Download your chosen flavor from [**GitHub Releases**](https://github.com/Kerem4
 ## Build from Source
 ```bash
 ./scripts/build-kernel.sh
-FLAVOR=kde ./scripts/build-void.sh   # or FLAVOR=gnome / FLAVOR=xfce / FLAVOR=cli
+FLAVOR=lxqt ./scripts/build-void.sh  # or FLAVOR=kde / FLAVOR=gnome / FLAVOR=xfce / FLAVOR=cli
 ```
