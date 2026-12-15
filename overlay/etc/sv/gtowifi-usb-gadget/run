@@ -1,5 +1,5 @@
 #!/bin/sh
-exec 2>&1
+exec >/var/log/gtowifi-usb-gadget.log 2>&1
 /usr/local/sbin/gtowifi-usb-gadget.sh
 exec dnsmasq \
     --keep-in-foreground \

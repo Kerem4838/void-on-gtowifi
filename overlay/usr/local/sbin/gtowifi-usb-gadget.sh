@@ -28,7 +28,7 @@ if [ ! -d "$G" ]; then
     ln -sf "$G/functions/ecm.usb0" "$G/configs/c.1/"
 fi
 
-if [ ! -s "$G/UDC" ]; then
+if [ -z "$(cat "$G/UDC" 2>/dev/null || true)" ]; then
     for _ in $(seq 1 30); do
         UDC="$(ls /sys/class/udc 2>/dev/null | head -n1)"
         if [ -n "$UDC" ]; then
