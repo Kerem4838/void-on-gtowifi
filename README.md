@@ -20,6 +20,8 @@ Includes all hardware fixes ported from [debian-on-gtowifi](https://github.com/K
 | LXQt Desktop (1280×800 Landscape) | `fastfetch` & Freedreno OpenGL 3.1 |
 | :---: | :---: |
 | ![LXQt Desktop on SM-T290](docs/images/lxqt-desktop.png) | ![fastfetch and OpenGL on SM-T290](docs/images/fastfetch.png) |
+| **GNOME (Wayland, 1280×800)** | **GNOME `fastfetch` & Freedreno GPU** |
+| ![GNOME Desktop on SM-T290](docs/images/gnome-desktop.png) | ![GNOME fastfetch on SM-T290](docs/images/gnome-fastfetch.png) |
 
 ## Quick Install (Prebuilt Release)
 
