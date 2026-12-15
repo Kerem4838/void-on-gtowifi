@@ -1,0 +1,7 @@
+build/
+out/
+*.img
+*.simg
+*.tar
+*.xz
+*.raw
