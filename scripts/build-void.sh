@@ -121,11 +121,13 @@ EOF
 sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/default/libc-locales
 xbps-reconfigure -f glibc-locales
 
-echo 'root:void' | chpasswd
+HASH="$(openssl passwd -6 void)"
+usermod -p "$HASH" root
 if ! id -u void >/dev/null 2>&1; then
     useradd -m -s /bin/bash -G wheel,audio,video,input,plugdev,bluetooth,network void
 fi
-echo 'void:void' | chpasswd
+usermod -p "$HASH" void
+grep -q "sshd_config.d" /etc/ssh/sshd_config || echo "Include /etc/ssh/sshd_config.d/*.conf" >> /etc/ssh/sshd_config
 echo '%wheel ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-wheel-nopasswd
 chmod 440 /etc/sudoers.d/90-wheel-nopasswd
 chown -R void:void /home/void
