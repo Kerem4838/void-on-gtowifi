@@ -35,6 +35,12 @@ case "$FLAVOR" in
         RAW_SIZE="3800M"
         SUFFIX="-gnome"
         ;;
+    lxqt)
+        EXTRA_PKGS="xorg-minimal xf86-input-libinput xrandr xinput mesa-dri mesa-demos lxqt openbox qterminal pcmanfm-qt lightdm lightdm-gtk3-greeter network-manager-applet onboard dejavu-fonts-ttf adwaita-icon-theme gvfs"
+        DM_SV="lightdm"
+        RAW_SIZE="2300M"
+        SUFFIX="-lxqt"
+        ;;
     cli)
         EXTRA_PKGS=""
         DM_SV=""
@@ -165,6 +171,8 @@ export FD_MESA_DEBUG=noubwc
 export GSK_RENDERER=cairo
 export MUTTER_DEBUG_DISABLE_DIRECT_SCANOUT=1
 EOF
+elif [ '$FLAVOR' = 'lxqt' ]; then
+    sed -i 's/^autologin-session=.*/autologin-session=lxqt/; s/^user-session=.*/user-session=lxqt/' /etc/lightdm/lightdm.conf
 fi
 # Remove dhcpcd if present so NetworkManager owns wlan0 cleanly
 rm -f /etc/runit/runsvdir/default/dhcpcd

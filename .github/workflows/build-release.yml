@@ -8,9 +8,9 @@ on:
         required: true
         default: "v1.0.0"
       flavors:
-        description: "Comma-separated flavors to build (xfce,kde,gnome,cli)"
+        description: "Comma-separated flavors to build (xfce,kde,gnome,lxqt,cli)"
         required: true
-        default: "kde,gnome,xfce,cli"
+        default: "kde,gnome,xfce,lxqt,cli"
 
 permissions:
   contents: write
@@ -49,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flavor: [kde, gnome, xfce, cli]
+        flavor: [kde, gnome, xfce, lxqt, cli]
     steps:
       - name: Check if flavor is requested
         id: check
